@@ -1,0 +1,10 @@
+{
+  "flight_height_m": 2.0,
+  "flight_speed_mps": 4.949465274810791,
+  "wind_speed_mps": 2.2351999282836914,
+  "droplet_dv50_um": 200.0,
+  "droplet_geometric_sigma": 1.4500000476837158,
+  "initial_droplet_speed_mps": 5.0,
+  "nozzle_flow_m3_s_each": 4.112977421755204e-06,
+  "wind_direction_deg": 180.0
+}

@@ -1,0 +1,23 @@
+{
+  "release": "0.1.0",
+  "model_id": "selected_surrogate_seed20260631",
+  "bundle_name": "spray-model-v0.1.0-seed20260631.zip",
+  "files": {
+    "inference.json": {
+      "bytes": 1613,
+      "sha256": "f5ab9f61fd376b0323dbb649be8bfce693d86b718551ae872bf1bd9778f91159"
+    },
+    "normalization.npz": {
+      "bytes": 5206,
+      "sha256": "247da4829d6de4ac76cf51cfc2934256343b9c97251f68af26c03d7d1a78a9d4"
+    },
+    "best_checkpoint.pt": {
+      "bytes": 2814354,
+      "sha256": "a4a3128f6aafe1fc16b38872c8e199ce20780f9e52d35b0a4aff53c933619164"
+    },
+    "best_parameter_to_latent.pt": {
+      "bytes": 936414,
+      "sha256": "a16a05c99d32667c60cbcfd2ea5768fbc7ad55f523335c0a190656a9aa2d9ab8"
+    }
+  }
+}

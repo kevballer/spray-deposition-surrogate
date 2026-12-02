@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spray Deposition Surrogate</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17202a;
+      --muted: #5e6a72;
+      --line: #d7dde2;
+      --panel: #ffffff;
+      --page: #f4f7f8;
+      --accent: #16697a;
+      --accent-2: #d1495b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background: var(--page);
+    }
+    header {
+      padding: 20px 28px 14px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--line);
+    }
+    h1 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 650;
+      letter-spacing: 0;
+    }
+    .subhead {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(310px, 390px) minmax(520px, 1fr);
+      gap: 18px;
+      padding: 18px 28px 28px;
+      align-items: start;
+    }
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .controls {
+      padding: 18px;
+    }
+    .field {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    label {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    label span {
+      color: var(--muted);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    input[type="number"] {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 15px;
+    }
+    .dual {
+      display: grid;
+      grid-template-columns: 1fr 96px;
+      gap: 9px;
+      align-items: center;
+    }
+    button {
+      width: 100%;
+      margin-top: 6px;
+      padding: 11px 14px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--accent);
+      color: white;
+      font-size: 15px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+    .results {
+      padding: 18px;
+      min-height: 720px;
+    }
+    .figure-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 12px;
+    }
+    h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 650;
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fbfcfd;
+    }
+    .metric .name {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+    .metric .value {
+      font-size: 17px;
+      font-weight: 650;
+    }
+    .plot-wrap {
+      display: grid;
+      grid-template-columns: 24px minmax(360px, 768px) 70px;
+      grid-template-rows: minmax(360px, 768px) 26px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .axis-y {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .axis-x {
+      grid-column: 2;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    #map {
+      width: 100%;
+      max-width: 768px;
+      aspect-ratio: 1 / 1;
+      image-rendering: pixelated;
+      border: 1px solid #b9c2c9;
+      background: #f7f7f7;
+    }
+    .legend {
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .bar {
+      width: 18px;
+      height: 100%;
+      min-height: 280px;
+      background: linear-gradient(to top, rgb(68,1,84), rgb(59,82,139), rgb(33,145,140), rgb(94,201,98), rgb(253,231,37));
+      border: 1px solid #b9c2c9;
+    }
+    .note {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .error {
+      color: var(--accent-2);
+      font-weight: 650;
+    }
+    @media (max-width: 980px) {
+      main { grid-template-columns: 1fr; padding: 14px; }
+      .metric-grid { grid-template-columns: repeat(2, 1fr); }
+      .results { min-height: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Spray Deposition Surrogate</h1>
+    <div class="subhead">Predicted deposited mass per area over a 40 m × 40 m ground snapshot.</div>
+  </header>
+  <main>
+    <section class="controls">
+      <form id="form">
+        <div id="fields"></div>
+        <button id="submit" type="submit" disabled>Run prediction</button>
+      </form>
+      <div class="note" id="modelInfo">Loading model settings.</div>
+    </section>
+    <section class="results">
+      <div class="figure-head">
+        <h2>Predicted deposition</h2>
+        <div class="subhead">The preview uses array order. Cross-track x increases right and along-track y increases down.</div>
+      </div>
+      <div class="metric-grid">
+        <div class="metric"><div class="name">Inside mass</div><div class="value" id="mass">—</div></div>
+        <div class="metric"><div class="name">Peak mass/area</div><div class="value" id="peak">—</div></div>
+        <div class="metric"><div class="name">Centroid x</div><div class="value" id="cx">—</div></div>
+        <div class="metric"><div class="name">Centroid y</div><div class="value" id="cy">—</div></div>
+      </div>
+      <div class="plot-wrap">
+        <div class="axis-y">Along-track y (m)</div>
+        <img id="map" alt="Predicted spray deposition footprint">
+        <div class="legend"><div>High</div><div class="bar"></div><div>Low</div></div>
+        <div class="axis-x">Cross-track x (m)</div>
+      </div>
+      <div class="note" id="status" role="status"></div>
+      <ul class="note" id="warnings" aria-label="Model applicability notices"></ul>
+      <button id="download" type="button" disabled>Download prediction ZIP</button>
+    </section>
+  </main>
+  <script>
+    const fields = {
+      flight_height_m: "Flight height (m)",
+      flight_speed_mps: "Flight speed (m/s)",
+      wind_speed_mps: "Wind speed (m/s)",
+      wind_direction_deg: "CFD-relative wind angle (°)",
+      droplet_dv50_um: "Droplet Dv50 (µm)",
+      droplet_geometric_sigma: "Droplet geometric standard deviation",
+      initial_droplet_speed_mps: "Initial droplet speed (m/s)",
+      nozzle_flow_m3_s_each: "Flow per nozzle (m³/s)"
+    };
+    const byId = id => document.getElementById(id);
+    const status = byId("status");
+    const submit = byId("submit");
+    const download = byId("download");
+    let lastInput = null;
+
+    function addField(key, label, initial, bounds) {
+      const row = document.createElement("div");
+      row.className = "field";
+      const title = document.createElement("label");
+      title.htmlFor = key;
+      title.textContent = label;
+      const pair = document.createElement("div");
+      pair.className = "dual";
+      const number = document.createElement("input");
+      number.id = key;
+      number.type = "number";
+      number.required = true;
+      number.step = "any";
+      number.value = initial;
+      const slider = document.createElement("input");
+      slider.type = "range";
+      slider.min = bounds.min;
+      slider.max = bounds.max;
+      slider.step = "any";
+      slider.value = initial;
+      slider.setAttribute("aria-label", label + " slider");
+      slider.addEventListener("input", () => number.value = slider.value);
+      number.addEventListener("input", () => slider.value = number.value);
+      pair.append(slider, number);
+      row.append(title, pair);
+      byId("fields").append(row);
+    }
+
+    async function post(path, payload) {
+      const res = await fetch(path, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error((await res.json()).error || "Request failed.");
+      return res;
+    }
+
+    function metric(id, value, unit, digits) {
+      byId(id).textContent = value === null ? "—" : value.toFixed(digits) + " " + unit;
+    }
+
+    async function predict(event) {
+      if (event) event.preventDefault();
+      const inputs = Object.fromEntries(Object.keys(fields).map(key => [key, byId(key).valueAsNumber]));
+      lastInput = null;
+      submit.disabled = true;
+      download.disabled = true;
+      status.textContent = "Running prediction…";
+      byId("warnings").replaceChildren();
+      byId("map").removeAttribute("src");
+      for (const id of ["mass", "peak", "cx", "cy"]) metric(id, null, "", 0);
+      try {
+        const result = await (await post("/api/predict", inputs)).json();
+        byId("map").src = result.image_data_url;
+        const summary = result.summary;
+        metric("mass", summary.total_inside_snapshot_mass_mg, "mg", 2);
+        metric("peak", summary.peak_mass_per_area_mg_m2, "mg/m²", 1);
+        metric("cx", summary.centroid_x_m, "m", 2);
+        metric("cy", summary.centroid_y_m, "m", 2);
+        for (const warning of result.warnings) {
+          const item = document.createElement("li");
+          item.textContent = warning;
+          byId("warnings").append(item);
+        }
+        lastInput = inputs;
+        download.disabled = false;
+        status.textContent = "The preview color scale is relative to this prediction.";
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        submit.disabled = false;
+      }
+    }
+
+    download.addEventListener("click", async () => {
+      const inputs = lastInput;
+      if (!inputs) return;
+      download.disabled = true;
+      try {
+        const response = await post("/api/export", inputs);
+        const url = URL.createObjectURL(await response.blob());
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "prediction.zip";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        download.disabled = !lastInput;
+      }
+    });
+
+    async function initialize() {
+      const response = await fetch("/api/info");
+      if (!response.ok) throw new Error("Could not load model settings.");
+      const {info, ranges, example} = await response.json();
+      for (const [key, label] of Object.entries(fields)) {
+        addField(key, label, example[key], ranges[key] || {min: 0, max: 359.999});
+      }
+      byId("modelInfo").textContent =
+        info.grid_resolution.join(" × ") + " cells. Wind angles of 90° and 270° are crosswinds in the CFD convention.";
+      await predict();
+    }
+
+    byId("form").addEventListener("submit", predict);
+    initialize().catch(error => status.textContent = error.message);
+  </script>
+</body>
+</html>
