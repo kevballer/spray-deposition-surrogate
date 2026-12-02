@@ -12,7 +12,17 @@ flowchart LR
   D --> F
 ```
 
-## Example prediction
+## Example predictions
+
+These maps show predicted spray deposition for two held-out CFD cases.
+
+| Calm wind | 10 mph crosswind (270° relative to flight) |
+| --- | --- |
+| ![Predicted deposition concentrated near the flight centerline in calm wind](examples/predicted_deposition_calm.png) | ![Predicted deposition footprint displaced to the left of the flight centerline in a 10 mph crosswind](examples/predicted_deposition_crosswind.png) |
+
+Both maps use the same 40 m × 40 m window and color scale. The dashed line marks the flight centerline. Flight heights were 3.0 m in calm wind and 2.5 m in the crosswind case.
+
+### Worked example
 
 This precomputed map uses the inputs in [input.json](examples/input.json), selected from the held-out CFD groups at 5 mph. Colors show the predicted mass per area within the snapshot.
 
